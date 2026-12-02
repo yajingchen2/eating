@@ -1,0 +1,1 @@
+完整解压后，用浏览器打开 start.html。电脑上也可打开 device-preview.html 查看手机和平板布局。教室加载时请联网。

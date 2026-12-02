@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>
+(() => {
+ const params=new URLSearchParams(location.search);
+ if (params.has('preview') || params.get('layout')==='wide') return;
+ const phone=Math.min(innerWidth,innerHeight)<=600;
+ const simulated=params.get('devicePreview')==='1';
+ if(phone&&(simulated||navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches)){
+  document.documentElement.style.visibility='hidden';
+  location.replace('./phone-fit.html?page=start'+(simulated?'&devicePreview=1':''));
+ }
+})();
+</script><title>本来没想吃的 · DIDN’T MEAN TO EAT</title><style>
+:root{color-scheme:light;}*{box-sizing:border-box}body{margin:0;font-family:ui-rounded,"PingFang SC","Microsoft YaHei",sans-serif;}button,a,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:5px}.screen{height:100svh;min-height:650px;position:relative;overflow:hidden;}.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.warm-light{position:absolute;inset:0;pointer-events:none;}.menu{position:relative;z-index:2;width:46%;max-width:650px;padding:clamp(65px,11vh,130px) 0 40px 7vw}.overline{font-size:12px;font-weight:700;letter-spacing:4px;display:flex;align-items:center;gap:12px}.overline:before{content:"";width:26px;height:2px;}h1{font-size:clamp(44px,5.5vw,78px);letter-spacing:4px;line-height:1.18;margin:26px 0 16px;font-weight:900}h1 span{display:block}.tagline{font-size:16px;line-height:1.9;letter-spacing:2px;margin:0 0 40px}.buttons{display:flex;flex-direction:column;align-items:start;gap:13px}.play{border:0;border-radius:14px;padding:17px 35px;min-width:210px;font-size:18px;font-weight:700;letter-spacing:3px;transition:transform .2s,background .2s}.play:hover{transform:translateY(-2px)}.play:active{transform:translateY(2px);}.text-button{border:0;padding:9px 0;font-size:16px;letter-spacing:2px;display:flex;align-items:center;gap:14px;text-decoration:none;transition:color .2s,transform .2s}.text-button:before{content:"";width:5px;height:5px;transform:rotate(45deg)}.text-button:hover{transform:translateX(5px)}.line{width:210px;height:1px;margin:5px 0}.footer{position:absolute;left:7vw;right:3vw;bottom:24px;display:flex;justify-content:space-between;align-items:center;font-size:12px;z-index:2;letter-spacing:1px}.note{position:absolute;right:5vw;bottom:15%;padding:18px 23px;transform:rotate(-6deg);font-size:14px;line-height:1.8;border-radius:2px;z-index:1}.note:before{content:"";position:absolute;width:70px;height:19px;left:35%;top:-8px;transform:rotate(5deg)}.leaf{transform-origin:1000px 210px;animation:sway 7s ease-in-out infinite alternate}.dust{animation:dust 8s ease-in-out infinite alternate}.dust.two{animation-delay:-4s}.light{animation:light 9s ease-in-out infinite alternate}@keyframes sway{to{transform:rotate(1.6deg)}}@keyframes dust{to{transform:translate(14px,-16px);opacity:.3}}@keyframes light{to{opacity:.25}}dialog{border:1px solid #e0e4cf;border-radius:24px;padding:32px;width:min(480px,calc(100% - 36px));}dialog::backdrop{backdrop-filter:blur(7px)}.dialog-header{display:flex;justify-content:space-between;align-items:center;gap:20px}dialog h2{font-size:26px;margin:0 0 20px}.close{border:0;width:34px;height:34px;border-radius:50%;font-size:22px;align-self:start}dialog p{font-size:16px;line-height:1.9;}.setting{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #e4e8d8;padding:21px 0;gap:18px;font-size:16px}.setting input[type=checkbox]{width:21px;height:21px;}.setting input[type=range]{width:150px;}.story-kicker{font-size:12px;letter-spacing:3px;margin-bottom:15px}.story-text{min-height:160px;white-space:pre-line}.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.progress{display:flex;gap:7px}.progress i{height:6px;width:6px;border-radius:50%}.progress i.active{width:20px;border-radius:4px;}.small-play{min-width:140px;letter-spacing:1px;font-size:15px;padding:13px 21px}.skip{display:block;border:0;font-size:12px;margin:20px auto 0;text-decoration:underline;text-underline-offset:4px}.help li{font-size:16px;line-height:1.9;margin-bottom:12px}.still *{animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:700px){.screen{min-height:740px}.art{width:170%;max-width:none;left:-25%;opacity:.72}.warm-light{}.menu{width:100%;padding:90px 0 70px 9vw}.overline{font-size:10px;letter-spacing:3px}h1{font-size:56px;margin-top:27px}.tagline{font-size:14px;margin-bottom:32px}.note{display:none}.footer{left:9vw;bottom:20px;font-size:10px}.footer span:last-child{display:none}}@media(max-height:710px) and (min-width:701px){.menu{padding-top:50px}h1{font-size:56px;margin-top:20px}.tagline{margin-bottom:23px}.buttons{gap:7px}.note{bottom:10%}}
+
+/* Full-bleed title screen. Text floats directly over the scene. */
+.screen{width:100vw;height:100svh;min-height:0;}.art{position:absolute;inset:0;width:100%;height:100%;opacity:1}.warm-light{display:none}.note{display:none}
+.menu{position:absolute;left:13vw;top:23vh;width:max-content;max-width:78vw;padding:0;margin:0;filter:drop-shadow(0 2px 5px #29423326)}
+h1{font-size:clamp(32px,4.1vw,66px);white-space:nowrap;letter-spacing:.05em;margin:0 0 12px;line-height:1.3;}
+.overline{justify-content:center;font-size:clamp(10px,1.15vw,16px);letter-spacing:.22em;}.overline:before{display:none}
+.tagline{font-size:14px;letter-spacing:.08em;text-align:center;margin:16px 0 30px}
+.buttons{align-items:center;gap:10px}.buttons .play,.buttons .text-button{border:0;border-radius:0;padding:7px 14px;min-width:0;font-size:18px;font-weight:600;letter-spacing:.12em;transition:color .2s,transform .2s,text-shadow .2s;cursor:pointer;position:relative;text-decoration:none}
+.buttons .text-button:before{display:none}.buttons .play:hover,.buttons .text-button:hover,.buttons .play:focus-visible,.buttons .text-button:focus-visible{transform:translateX(5px);outline:none}
+.buttons button:after,.buttons a:after{content:'';position:absolute;left:8px;right:8px;bottom:0;height:1px;transform:scaleX(0);transition:transform .2s}.buttons button:hover:after,.buttons a:hover:after,.buttons button:focus-visible:after,.buttons a:focus-visible:after{transform:scaleX(.7)}
+.line{display:none}.footer{bottom:20px}.curtain{transform-box:view-box;transform-origin:1400px 34px;animation:curtainSway 8s ease-in-out infinite alternate}.light{animation:sunlightDrift 12s ease-in-out infinite alternate}
+@keyframes curtainSway{0%{transform:skewX(-1deg) rotate(-.4deg)}100%{transform:skewX(1.7deg) rotate(.7deg)}}
+@keyframes sunlightDrift{0%{opacity:.22;transform:translateX(-10px)}100%{opacity:.42;transform:translateX(19px)}}
+@media(max-width:700px){.screen{min-height:0}.art{width:100%;left:0;opacity:1}.menu{left:6vw;top:25vh;max-width:88vw}h1{font-size:clamp(30px,7vw,48px)}.tagline{font-size:12px;margin:14px 0 26px}.buttons{gap:14px}.buttons .play,.buttons .text-button{font-size:18px}.footer{font-size:10px;left:6vw;right:6vw}.overline{font-size:10px;letter-spacing:.15em}}
+@media(max-height:560px){.menu{top:12vh;left:8vw}h1{font-size:34px}.tagline{margin:10px 0 12px}.buttons{gap:2px}.buttons .play,.buttons .text-button{font-size:16px;padding:5px 12px}.footer{bottom:9px}}
+@media(prefers-reduced-motion:reduce){.curtain,.light{animation:none}}
+
+/* Notebook doodles: individually tilted ink letters and hand-drawn pencil marks. */
+h1.doodle-title{position:relative;font-family:"HanziPen SC","Hannotate SC","STKaiti","KaiTi",cursive;font-weight:900;padding:17px 20px 23px;line-height:1.2;letter-spacing:.025em;margin:0 0 6px;isolation:isolate;filter:drop-shadow(0 2px 1px #fff9e080)}
+h1.doodle-title>span{display:inline-block;-webkit-text-stroke:.6px currentColor;transform:rotate(-7deg) translateY(2px)}
+h1.doodle-title>span:nth-child(2){transform:rotate(5deg) translateY(-3px);}
+h1.doodle-title>span:nth-child(3){transform:rotate(-4deg) translateY(3px)}
+h1.doodle-title>span:nth-child(4){transform:rotate(5deg) translateY(-2px)}
+h1.doodle-title>span:nth-child(5){transform:rotate(-6deg) translateY(3px);}
+h1.doodle-title>span:nth-child(6){transform:rotate(7deg) translateY(-2px)}
+.title-scribbles{position:absolute;inset:-3px -12px;width:calc(100% + 24px);height:calc(100% + 6px);overflow:visible;pointer-events:none;z-index:-1}
+.menu>.overline{font-family:"Comic Sans MS","Chalkboard SE",cursive;font-style:italic;letter-spacing:.11em;transform:rotate(-2deg);font-weight:700}
+@media(max-width:700px){h1.doodle-title{padding:14px 12px 23px;letter-spacing:.015em}.title-scribbles{inset:0 -5px;width:calc(100% + 10px)}}
+@media(max-height:560px){h1.doodle-title{padding:10px 15px 17px}}
+
+/* White notebook lettering with a restrained bright edge. */
+h1.doodle-title>span,h1.doodle-title>span:nth-child(2),h1.doodle-title>span:nth-child(5){-webkit-text-stroke:.65px #ffffff;}
+.menu>.overline{}
+
+/* Unified white ink for the title, scribbles and all start-screen text. */
+.title-scribbles g,.title-scribbles path{}
+.menu .tagline,.screen .footer,.screen .overline,.screen .buttons .play,.screen .buttons .text-button{}
+.screen .buttons .play:hover,.screen .buttons .text-button:hover,.screen .buttons .play:focus-visible,.screen .buttons .text-button:focus-visible{}
+h1.doodle-title>span,h1.doodle-title>span:nth-child(2),h1.doodle-title>span:nth-child(5){}
+/* Dialogs use a dark surface so white instructions remain readable. */
+dialog{}
+dialog h2,dialog p,dialog label,dialog li,dialog .story-kicker,dialog .skip,dialog .close,dialog button{}
+dialog .close{}dialog .play{}dialog .play:hover{}
+
+
+h1.doodle-title{font-family:"CampusTitle",sans-serif;font-weight:400;font-synthesis:none}
+
+
+
+/* All supporting copy uses the embedded KaiTi; both game-name treatments stay distinct. */
+body,button,a,input,dialog,dialog p,dialog h2,dialog label,dialog li{font-family:"CampusBody",serif;font-synthesis:none}
+h1.doodle-title{font-family:"CampusTitle",sans-serif;font-size:clamp(42px,5.35vw,84px);font-weight:400;letter-spacing:.035em}
+.menu>.overline{font-family:"Comic Sans MS","Chalkboard SE",cursive;font-size:clamp(15px,1.55vw,23px);font-weight:700;letter-spacing:.10em}
+.menu{left:8vw;top:19vh;max-width:86vw}
+.menu .tagline{font-size:17px;margin:18px 0 26px}
+.screen .buttons .play,.screen .buttons .text-button{font-family:"CampusBody",serif;font-size:21px;font-weight:400}
+.screen .footer{font-family:"CampusBody",serif;font-size:14px}
+@media(max-width:700px){.menu{left:5vw;top:22vh;max-width:90vw}h1.doodle-title{font-size:clamp(38px,9vw,60px);padding-left:6px;padding-right:6px;letter-spacing:0}.menu>.overline{font-size:clamp(13px,3.3vw,20px);letter-spacing:.06em}.menu .tagline{font-size:15px;margin:15px 0 24px}.screen .buttons .play,.screen .buttons .text-button{font-size:21px}.screen .footer{font-size:12px}}
+@media(max-height:560px){.menu{top:8vh;left:7vw}h1.doodle-title{font-size:clamp(34px,5vw,52px);padding-top:8px;padding-bottom:18px}.menu>.overline{font-size:15px}.menu .tagline{margin:9px 0 10px;font-size:14px}.screen .buttons .play,.screen .buttons .text-button{font-size:17px;padding:5px 12px}.buttons{gap:3px}.screen .footer{font-size:11px}}
+dialog .help li,dialog .help li::marker{}
+
+/* Clean game-name treatment: no surrounding marks or decorative rules. */
+h1.doodle-title{font-size:clamp(48px,6.1vw,96px);padding:0 0 10px;letter-spacing:.035em;margin-bottom:10px}
+.menu>.overline{font-size:clamp(17px,1.8vw,27px);letter-spacing:.10em}
+.menu{left:6.5vw;top:18vh}
+@media(max-width:700px){.menu{left:4vw;top:22vh;max-width:92vw}h1.doodle-title{font-size:clamp(40px,10vw,68px);letter-spacing:0;padding:0 0 10px}.menu>.overline{font-size:clamp(14px,3.7vw,23px);letter-spacing:.05em}}
+@media(max-height:560px){.menu{top:8vh;left:6vw}h1.doodle-title{font-size:clamp(38px,5.7vw,62px);padding-bottom:7px;margin-bottom:7px}.menu>.overline{font-size:17px}}
+
+/* English name uses the supplied KaiTi; the tagline shares the Chinese title face in a light treatment. */
+.menu>.overline{font-family:"CampusBody",serif;font-weight:400;font-style:normal;font-synthesis:none}
+.menu .tagline{font-family:"CampusTitle",sans-serif;font-weight:400;font-synthesis:none;-webkit-text-stroke:0;filter:none}
+</style><link rel="stylesheet" href="./assets/campus-fonts.css">
+<link rel="stylesheet" href="./assets/campus-theme.css">
+<script>
+if (new URLSearchParams(location.search).get('layout') !== 'wide' &&
+    (navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches ||
+     new URLSearchParams(location.search).get('devicePreview') === '1')) {
+  document.documentElement.setAttribute('data-touch','');
+}
+</script><style>
+html[data-touch] body[data-page=start] .buttons .menu-option {min-height:48px;padding-inline:14px;touch-action:manipulation}
+html[data-touch] body[data-page=start] dialog {max-height:calc(100dvh - 32px)}
+html[data-touch] body[data-page=start] .screen {min-height:max(780px,100dvh)}
+@media (min-width:701px) {
+ html[data-touch] body[data-page=start] .screen {min-height:max(550px,100dvh)}
+}
+@media (max-height:600px) and (orientation:landscape) {
+ html[data-touch] body[data-page=start] .screen {min-height:420px}
+ html[data-touch] body[data-page=start] .menu {top:24px}
+ html[data-touch] body[data-page=start] .buttons {margin-top:24px}
+}
+</style><style>
+
+@media (max-width:700px) and (orientation:portrait) {
+ html[data-touch] body[data-page=start] .screen {min-height:max(680px,100dvh)}
+ html[data-touch] body[data-page=start] .menu {
+   top:max(18px,env(safe-area-inset-top));left:5%;width:90%;max-width:none;text-align:center;
+ }
+ html[data-touch] body[data-page=start] h1.doodle-title {font-size:clamp(30px,10vw,64px);margin:0;padding:0 0 5px}
+ html[data-touch] body[data-page=start] .menu>.overline {font-size:clamp(13px,4vw,22px);margin-top:4px}
+ html[data-touch] body[data-page=start] .menu .tagline {font-size:clamp(15px,4.6vw,24px);margin:8px 0 0;line-height:1.35}
+ html[data-touch] body[data-page=start] .screen .buttons {
+   width:min(340px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+   gap:3px 5px;margin:12px auto 0;
+ }
+ html[data-touch] body[data-page=start] .screen .buttons .menu-option {font-size:clamp(18px,5vw,25px);padding-inline:4px}
+ html[data-touch] body[data-page=start] .map-preview-cue {bottom:64px;width:max-content;max-width:90%;font-size:17px}
+ html[data-touch] body[data-page=start] .footer {
+   inset:auto 12px max(12px,env(safe-area-inset-bottom));display:grid;justify-items:center;
+   gap:2px;text-align:center;font-size:12px;line-height:1.3;
+ }
+}
+@media (orientation:landscape) and (max-height:600px) {
+ html[data-touch] body[data-page=start] .screen {min-height:max(320px,100dvh)}
+ html[data-touch] body[data-page=start] .menu {
+   top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));
+   width:42%;max-width:none;text-align:center;
+ }
+ html[data-touch] body[data-page=start] h1.doodle-title {font-size:clamp(25px,5.6vw,48px);white-space:normal;padding:0;margin:0}
+ html[data-touch] body[data-page=start] .menu>.overline {font-size:clamp(12px,2.2vw,20px);margin-top:3px}
+ html[data-touch] body[data-page=start] .menu .tagline {font-size:clamp(13px,2.5vw,22px);margin:5px 0 0;line-height:1.3}
+ html[data-touch] body[data-page=start] .screen .buttons {width:min(340px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 5px;margin:8px auto 0}
+ html[data-touch] body[data-page=start] .screen .buttons .menu-option {font-size:clamp(16px,2.8vw,24px);padding-inline:2px}
+ html[data-touch] body[data-page=start] .map-preview-cue {bottom:36px;right:27%;transform:translateX(50%);font-size:15px;white-space:nowrap}
+ html[data-touch] body[data-page=start] .map-backdrop:hover .map-preview-cue {transform:translateX(50%)}
+ html[data-touch] body[data-page=start] .footer {inset:auto max(12px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-size:12px}
+}
+
+</style>
+</head><body data-page="start"><main class="screen">
+<a class="map-backdrop" href="./map.html" aria-label="点击地图画面进入地图"><iframe id="mapPreview" src="./map.html?preview=1" title="动态浮岛地图预览" tabindex="-1" aria-hidden="true" loading="eager"></iframe><span class="map-preview-cue">点击浮岛，去地图逛逛</span></a><div class="warm-light"></div>
+<section class="menu" aria-label="游戏主菜单"><h1 class="doodle-title" aria-label="本来没想吃的"><span aria-hidden="true">本</span><span aria-hidden="true">来</span><span aria-hidden="true">没</span><span aria-hidden="true">想</span><span aria-hidden="true">吃</span><span aria-hidden="true">的</span></h1><div class="overline">DIDN’T MEAN TO EAT</div><p class="tagline">就一口，应该不会被发现吧？</p><nav class="buttons" aria-label="主菜单"><button class="menu-option" id="start">开始游戏</button><a class="menu-option" href="./map.html" id="mapLink">进入地图</a><button class="menu-option" data-open="settings">设置</button><button class="menu-option" data-open="help">玩法说明</button></nav></section><div class="note">今日待办<br>认真听课 ☑<br>零食藏好了吗？</div><footer class="footer"><span>一个关于课间、零食与小秘密的故事</span><span>本来没想吃的</span></footer>
+</main>
+<dialog id="settings"><div class="dialog-header"><h2>设置</h2><button class="close menu-option" aria-label="关闭设置">×</button></div><label class="setting">菜单音效<input type="checkbox" id="sound" checked></label><label class="setting">音效音量<input type="range" min="0" max="100" value="35" id="volume" aria-label="菜单音效音量"></label><label class="setting">背景动态<input type="checkbox" id="motion" checked></label></dialog>
+<dialog id="help"><div class="dialog-header"><h2>玩法说明</h2><button class="close menu-option" aria-label="关闭玩法说明">×</button></div><ol class="help"><li>从地图选择学校，进入教室场景。</li><li>挑选零食、藏好零食，在老师没有注意时悄悄开吃。</li><li>留意老师的动静，及时收手。进入教室后可以查看具体操作。</li></ol></dialog>
+<dialog id="story"><div class="dialog-header"><div class="story-kicker">铃声响起之前</div><button class="close menu-option" aria-label="关闭故事引入">×</button></div><h2 id="storyTitle"></h2><p id="storyText" class="story-text"></p><div class="story-footer"><div class="progress" aria-label="故事进度"><i></i><i></i><i></i></div><button class="menu-option" id="next">继续</button></div><button class="skip menu-option" id="skip">跳过引入，进入地图</button></dialog>
+<script>
+'use strict';
+const DEFAULTS={sound:true,volume:35,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches};let preferences={...DEFAULTS};try{const saved=JSON.parse(localStorage.getItem('littleBreakStartPrefs')||'{}');if(typeof saved.sound==='boolean')preferences.sound=saved.sound;if(typeof saved.motion==='boolean')preferences.motion=saved.motion;if(Number.isFinite(saved.volume))preferences.volume=Math.max(0,Math.min(100,saved.volume))}catch{}
+const sound=document.querySelector('#sound'),volume=document.querySelector('#volume'),motion=document.querySelector('#motion');sound.checked=preferences.sound;volume.value=preferences.volume;motion.checked=preferences.motion;document.body.classList.toggle('still',!preferences.motion);
+function save(){preferences={sound:sound.checked,volume:+volume.value,motion:motion.checked};document.body.classList.toggle('still',!preferences.motion);try{localStorage.setItem('littleBreakStartPrefs',JSON.stringify(preferences))}catch{}}
+let audioContext;function chime(){if(!preferences.sound||!preferences.volume)return;try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume().catch(()=>{});const t=audioContext.currentTime,o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.setValueAtTime(660,t);o.frequency.exponentialRampToValueAtTime(880,t+.09);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(preferences.volume/100*.08,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+.2)}catch{}}
+for(const input of[sound,volume,motion])input.addEventListener('change',()=>{save();chime()});
+for(const button of document.querySelectorAll('[data-open]'))button.addEventListener('click',()=>{chime();document.getElementById(button.dataset.open).showModal()});
+for(const dialog of document.querySelectorAll('dialog')){dialog.querySelector('.close').addEventListener('click',()=>{chime();dialog.close()});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}})}
+const pages=[{title:'今天，好像有点不一样。',text:'阳光照进教室，课本已经摊开。\n书包里，却传来了零食袋轻轻的沙沙声。'},{title:'一个小小的秘密计划。',text:'老师转过身，在黑板上写下第一行字。\n而你决定——趁没人注意，偷偷吃上一口。'},{title:'你的偷吃计划，开始了。',text:'先去地图看看吧。\n学校和地铁站都可以进入。'}];let page=0;const story=document.querySelector('#story');function renderStory(){document.querySelector('#storyTitle').textContent=pages[page].title;document.querySelector('#storyText').textContent=pages[page].text;document.querySelector('#next').textContent=page===pages.length-1?'点击进入地图':'继续';document.querySelectorAll('.progress i').forEach((dot,i)=>dot.classList.toggle('active',i===page));document.querySelector('.progress').setAttribute('aria-label',`故事进度：第 ${page+1} 页，共 ${pages.length} 页`)}
+document.querySelector('#start').addEventListener('click',()=>{chime();page=0;renderStory();story.showModal()});document.querySelector('#next').addEventListener('click',()=>{chime();if(page<pages.length-1){page++;renderStory()}else enterMap()});document.querySelector('#skip').addEventListener('click',()=>enterMap());
+
+const mapPreview=document.querySelector('#mapPreview');
+if(document.documentElement.hasAttribute('data-touch')){
+ mapPreview.src='./map.html?preview=1&devicePreview=1';
+}
+function syncPreviewMotion(){mapPreview.contentWindow?.postMessage({type:'little-break-preview-motion',enabled:preferences.motion},'*')}
+mapPreview.addEventListener('load',syncPreviewMotion);motion.addEventListener('change',syncPreviewMotion);
+// The menu and the map preview occupy separate documents.
+addEventListener('pointermove',event=>{
+ if(mapSceneActive||enteringMap||event.pointerType==='touch'||document.querySelector('dialog[open]'))return;
+ mapPreview.contentWindow?.postMessage({type:'little-break-peek-gaze',x:event.clientX/innerWidth,y:event.clientY/innerHeight},'*');
+},{passive:true});
+let enteringMap=false,mapSceneActive=false,mapFallback;
+const menu=document.querySelector('.menu'),startFooter=document.querySelector('.footer'),mapBackdrop=document.querySelector('.map-backdrop');
+function enterMap(addHistory=true){
+ const params=new URLSearchParams(location.search);
+ if(params.get('layout')==='wide'){
+  window.parent.location.href='./phone-fit.html?page=map'+(params.get('devicePreview')==='1'?'&devicePreview=1':'');
+  return;
+ }
+ if(enteringMap||mapSceneActive)return;enteringMap=true;chime();
+ if(story.open)story.close();
+ if(document.documentElement.hasAttribute('data-touch')){
+  location.href='./map.html'+(new URLSearchParams(location.search).has('devicePreview')?'?devicePreview=1':'');
+  return;
+ }
+ const animate=preferences.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.body.classList.add('sliding-to-map');
+ mapPreview.contentWindow?.postMessage({type:'little-break-promote-map',animate},'*');
+ mapFallback=setTimeout(()=>location.href='./map.html',2200);
+ enteringMap=addHistory?'push':'restore';
+}
+function finishMapEntry(){
+ if(!enteringMap)return;clearTimeout(mapFallback);
+ if(enteringMap==='push')history.pushState({mapScene:true},'',location.protocol==='file:'?'#map':'./map.html');
+ enteringMap=false;mapSceneActive=true;
+ document.body.classList.add('map-scene-active');document.body.classList.remove('sliding-to-map');
+ document.title='本来没想吃的 · 地图';menu.hidden=true;startFooter.hidden=true;
+ mapPreview.removeAttribute('aria-hidden');mapPreview.removeAttribute('tabindex');mapPreview.title='场景地图';
+ mapBackdrop.removeAttribute('href');mapBackdrop.removeAttribute('aria-label');mapBackdrop.removeAttribute('role');
+ mapPreview.focus();
+}
+function restoreStart(){
+ clearTimeout(mapFallback);enteringMap=false;mapSceneActive=false;
+ document.body.classList.remove('sliding-to-map','map-scene-active');menu.hidden=false;startFooter.hidden=false;
+ document.title='本来没想吃的 · DIDN’T MEAN TO EAT';mapPreview.setAttribute('aria-hidden','true');mapPreview.tabIndex=-1;
+ mapBackdrop.href='./map.html';mapBackdrop.setAttribute('aria-label','点击地图画面进入地图');
+ mapPreview.contentWindow?.postMessage({type:'little-break-restore-preview'},'*');syncPreviewMotion();
+}
+for(const link of document.querySelectorAll('#mapLink,.map-backdrop'))link.addEventListener('click',event=>{
+ if(mapSceneActive||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();enterMap();
+});
+addEventListener('message',event=>{
+ if(event.source!==mapPreview.contentWindow)return;
+ if(event.data?.type==='little-break-enter-map')enterMap();
+ if(event.data?.type==='little-break-map-ready')finishMapEntry();
+ if(mapSceneActive&&event.data?.type==='little-break-map-navigate'&&['./index.html','./subway.html','./start.html'].includes(event.data.page))location.href=event.data.page+(event.data.sceneEntry?'?sceneEntry=1':'');
+});
+addEventListener('popstate',event=>{if(event.state?.mapScene)enterMap(false);else restoreStart()});
+mapPreview.addEventListener('load',()=>{if(location.hash==='#map'&&!mapSceneActive)enterMap(false)});
+addEventListener('pageshow',()=>{if(!mapSceneActive)syncPreviewMotion()});
+</script></body></html>

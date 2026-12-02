@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>本来没想吃的</title>
+<style>
+:root {background:#5490c5}
+body {position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);margin:0;overflow:hidden}
+#screen {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);overflow:hidden}
+iframe {position:absolute;inset:0;border:0;width:1280px;height:800px;transform-origin:top left}
+</style>
+</head>
+<body>
+<div id="screen"><iframe title="本来没想吃的"></iframe></div>
+<script>
+const game = document.querySelector('iframe');
+const screenFrame = document.querySelector('#screen');
+const options = new URLSearchParams(location.search);
+const page = options.get('page') === 'map' ? 'map' : 'start';
+function fit(){
+ const {clientWidth:width,clientHeight:height} = document.body;
+ const portrait = height > width;
+ const landscapeWidth = portrait ? height : width;
+ const landscapeHeight = portrait ? width : height;
+ const scale = Math.min(landscapeWidth / 1280, landscapeHeight / 800);
+ screenFrame.style.width = landscapeWidth + 'px';
+ screenFrame.style.height = landscapeHeight + 'px';
+ game.style.width = landscapeWidth / scale + 'px';
+ game.style.height = landscapeHeight / scale + 'px';
+ screenFrame.style.transform = 'translate(-50%,-50%)' + (portrait ? ' rotate(90deg)' : '');
+ game.style.transform = 'scale(' + scale + ')';
+}
+new ResizeObserver(fit).observe(document.body);
+fit();
+game.src = './' + page + '.html?layout=wide' + (options.get('devicePreview') === '1' ? '&devicePreview=1' : '');
+</script>
+</body>
+</html>
