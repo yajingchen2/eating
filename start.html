@@ -216,7 +216,7 @@ addEventListener('message',event=>{
  if(event.source!==mapPreview.contentWindow)return;
  if(event.data?.type==='little-break-enter-map')enterMap();
  if(event.data?.type==='little-break-map-ready')finishMapEntry();
- if(mapSceneActive&&event.data?.type==='little-break-map-navigate'&&['./index.html','./subway.html','./start.html'].includes(event.data.page))location.href=event.data.page+(event.data.sceneEntry?'?sceneEntry=1':'');
+ if(mapSceneActive&&event.data?.type==='little-break-map-navigate'&&['./classroom.html','./subway.html','./start.html'].includes(event.data.page))location.href=event.data.page+(event.data.sceneEntry?'?sceneEntry=1':'');
 });
 addEventListener('popstate',event=>{if(event.state?.mapScene)enterMap(false);else restoreStart()});
 mapPreview.addEventListener('load',()=>{if(location.hash==='#map'&&!mapSceneActive)enterMap(false)});
