@@ -142,7 +142,7 @@ html[data-touch] body[data-page=start] .screen {min-height:max(780px,100dvh)}
 
 </style>
 </head><body data-page="start"><main class="screen">
-<a class="map-backdrop" href="./map.html" aria-label="点击地图画面进入地图"><iframe id="mapPreview" src="./map.html?preview=1" title="动态浮岛地图预览" tabindex="-1" aria-hidden="true" loading="eager"></iframe><span class="map-preview-cue">点击浮岛，去地图逛逛</span></a><div class="warm-light"></div>
+<a class="map-backdrop" href="./map.html" aria-label="点击地图画面进入地图"><iframe id="mapPreview" data-src="./map.html?preview=1" title="动态浮岛地图预览" tabindex="-1" aria-hidden="true" loading="eager"></iframe><span class="map-preview-cue">点击浮岛，去地图逛逛</span></a><div class="warm-light"></div>
 <section class="menu" aria-label="游戏主菜单"><h1 class="doodle-title" aria-label="本来没想吃的"><span aria-hidden="true">本</span><span aria-hidden="true">来</span><span aria-hidden="true">没</span><span aria-hidden="true">想</span><span aria-hidden="true">吃</span><span aria-hidden="true">的</span></h1><div class="overline">DIDN’T MEAN TO EAT</div><p class="tagline">就一口，应该不会被发现吧？</p><nav class="buttons" aria-label="主菜单"><button class="menu-option" id="start">开始游戏</button><a class="menu-option" href="./map.html" id="mapLink">进入地图</a><button class="menu-option" data-open="settings">设置</button><button class="menu-option" data-open="help">玩法说明</button></nav></section><div class="note">今日待办<br>认真听课 ☑<br>零食藏好了吗？</div><footer class="footer"><span>一个关于课间、零食与小秘密的故事</span><span>本来没想吃的</span></footer>
 </main>
 <dialog id="settings"><div class="dialog-header"><h2>设置</h2><button class="close menu-option" aria-label="关闭设置">×</button></div><label class="setting">菜单音效<input type="checkbox" id="sound" checked></label><label class="setting">音效音量<input type="range" min="0" max="100" value="35" id="volume" aria-label="菜单音效音量"></label><label class="setting">背景动态<input type="checkbox" id="motion" checked></label></dialog>
@@ -162,7 +162,7 @@ document.querySelector('#start').addEventListener('click',()=>{chime();page=0;re
 
 const mapPreview=document.querySelector('#mapPreview');
 if(document.documentElement.hasAttribute('data-touch')){
- mapPreview.src='./map.html?preview=1&devicePreview=1';
+ mapPreview.dataset.src='./map.html?preview=1&devicePreview=1';
 }
 function syncPreviewMotion(){mapPreview.contentWindow?.postMessage({type:'little-break-preview-motion',enabled:preferences.motion},'*')}
 mapPreview.addEventListener('load',syncPreviewMotion);motion.addEventListener('change',syncPreviewMotion);
@@ -221,4 +221,8 @@ addEventListener('message',event=>{
 addEventListener('popstate',event=>{if(event.state?.mapScene)enterMap(false);else restoreStart()});
 mapPreview.addEventListener('load',()=>{if(location.hash==='#map'&&!mapSceneActive)enterMap(false)});
 addEventListener('pageshow',()=>{if(!mapSceneActive)syncPreviewMotion()});
+// Paint the menu before starting the heavier 3D map preview.
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+ mapPreview.src=mapPreview.dataset.src;
+}));
 </script></body></html>
