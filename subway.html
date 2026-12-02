@@ -40,7 +40,8 @@
 }
 </style>
 <link rel="stylesheet" href="./assets/campus-fonts.css">
-<link rel="stylesheet" href="./assets/campus-theme.css">
+<link rel="stylesheet" href="./assets/campus-theme.css?v=results-3">
+<script src="./assets/snack-results.js"></script>
 <script>
 if(new URLSearchParams(location.search).get('sceneEntry')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const root=document.documentElement;
@@ -95,7 +96,7 @@ body[data-page=subway] #wallet {display:flex;align-items:center;gap:8px;border-r
 #coins, #time, #score {font-family:var(--font-number);font-variant-numeric:tabular-nums}
 #hud {padding:10px 14px}
 #lives {color:var(--danger)}
-#score, #reward, .route small, .shop-footer span {color:var(--yellow)}
+#score, .route small, .shop-footer span {color:var(--yellow)}
 #stage h2, #shop h2, #pauseMenu h2 {font-family:var(--font-title);font-weight:400}
 #stage small, #stage p, #shop p, #watch p, #bearing, #seatPicker small {color:var(--subtext)}
 body[data-page=subway] #pauseMenu {width:min(320px,calc(100% - 32px));background:var(--surface)}
@@ -246,7 +247,14 @@ html[data-touch] body[data-page=subway][data-seated] #stage {left:50%;transform:
       <path d="m12 6.9 1.52 3.26 3.56.44-2.61 2.45.67 3.52L12 14.83l-3.14 1.74.67-3.52-2.61-2.45 3.56-.44Z" fill="#fff0bf"/>
     </svg><span id="coins">0</span></div></div></div>
 <div id="stage" hidden><small id="step">出发准备</small><h2 id="stageTitle"></h2><p id="stageHint" class="glass"></p></div>
-<main id="menu"><section><span class="eyebrow">地铁站 · 车厢偷吃</span><h1 id="title">地铁<br>偷吃行动</h1><p id="summary">下一站，开饭。<br>带上零食，找个座位。等工作人员背过身，再悄悄吃一口。</p><div class="tags" id="tags"><span>60 秒车厢冒险</span><span>随机巡逻</span><span>3 次机会</span></div><p id="reward" hidden></p><div class="menu-links"><button id="start" class="menu-option">进入站台</button><a class="menu-option" href="./map.html">返回地图</a><a class="menu-option" href="./start.html">返回标题页</a></div></section></main>
+<main id="menu"><section><span class="eyebrow">地铁站 · 车厢偷吃</span><h1 id="title">地铁<br>偷吃行动</h1><p id="summary">下一站，开饭。<br>带上零食，找个座位。等工作人员背过身，再悄悄吃一口。</p><div class="tags" id="tags"><span>60 秒车厢冒险</span><span>随机巡逻</span><span>3 次机会</span></div><div class="round-result" role="region" id="roundResult" aria-label="本局结算" hidden>
+      <div class="round-stars" data-round="stars" role="img"><span aria-hidden="true"></span><span aria-hidden="true"></span></div>
+      <p data-round="stats"></p>
+      <p data-round="earned"></p>
+      <p data-round="breakdown"></p>
+      <p data-round="tip"></p>
+      <p data-round="balance"></p>
+    </div><div class="menu-links"><button id="start" class="menu-option">进入站台</button><a class="menu-option" href="./map.html">返回地图</a><a class="menu-option" href="./start.html">返回标题页</a></div></section></main>
 <section id="shop" class="glass" hidden><h2>出发前，带点什么？</h2><p>每点一次装入一份，同种可以重复选，最多 3 份。按「−」取下一份。</p><div id="foods"></div><div class="shop-footer"><span id="carry">背包 0 / 3</span><button id="board" disabled>开门上车</button></div></section>
 <div id="seatPicker" hidden></div>
 <div id="hud" hidden><div class="numbers"><div><small>剩余时间</small><strong id="time">60</strong></div><div><small>偷吃卡路里</small><strong id="score">0</strong></div></div><div id="lives">♥♥♥</div></div>
@@ -4215,7 +4223,8 @@ const display=panel(train,'下一站  堅尼地城   ·   NEXT STATION',1.1,.20,
 const trainLight=new T.PointLight(0xe7f4ff,.42,14,1.35);trainLight.position.set(0,2.5,0);scene.add(trainLight);
 // Bright vending machine; matching physical products and UI selection.
 const vending=group(scene,6.5,0,-3.6);roundedBox(vending,0xe24950,0,1.3,0,1.6,2.6,.78,.22);box(vending,0xf0e8da,0,2.42,.42,1.43,.28,.05);panel(vending,'SNACK TIME',1.22,.20,0,2.43,.455,{bg:'#f0e8da',fg:'#a53143',font:.65});roundedBox(vending,0x183458,-.18,1.48,.411,1.05,1.50,.085,.04);box(vending,0x192e43,0,.35,.42,1.15,.29,.03);panel(vending,'取物口',.55,.12,0,.36,.445,{font:.65});box(vending,0xe5b76a,.61,1.52,.43,.23,.48,.03);panel(vending,'選擇',.19,.10,.61,1.57,.45,{bg:'#19384d',font:.55});
-const foodDefs=[['巧克力曲奇','🍪',0xc79a62,100,4,0],['草莓甜甜圈','🍩',0xef8d9d,150,5,0],['软糖','🍬',0x78bfae,200,6,0],['泡面','🍜',0xe7bd54,350,8,200],['蓝色果冻','🧊',0x7bbdd7,450,9,350],['袋装薯片','🥔',0xe89e54,550,10,500],['珍珠奶茶','🧋',0xc6a17d,850,12,800],['易拉罐汽水','🥤',0x7caf9d,1100,13,1200],['辣条','🌶️',0xc85d48,1500,14,2000]].map((a,id)=>({id,name:a[0],icon:a[1],color:a[2],points:a[3],duration:a[4],cost:a[5]}));
+const {prices,evaluate:evaluateRound,show:showRound}=window.SnackResults;
+const foodDefs=[['巧克力曲奇','🍪',0xc79a62,100,4],['草莓甜甜圈','🍩',0xef8d9d,150,5],['软糖','🍬',0x78bfae,200,6],['泡面','🍜',0xe7bd54,350,8],['蓝色果冻','🧊',0x7bbdd7,450,9],['袋装薯片','🥔',0xe89e54,550,10],['珍珠奶茶','🧋',0xc6a17d,850,12],['易拉罐汽水','🥤',0x7caf9d,1100,13],['辣条','🌶️',0xc85d48,1500,14]].map(([name,icon,color,points,duration],id)=>({id,name,icon,color,points,duration,cost:prices[id]}));
 function snack(p,f,scale=1){const g=group(p);g.scale.setScalar(scale);if(f.id===0){const m=new T.Mesh(new T.CylinderGeometry(.13,.13,.045,14),mat(f.color));m.rotation.x=Math.PI/2;g.add(m);for(let i=0;i<8;i++){const a=i*2.4,r=.04+(i%3)*.023;sphere(g,0x513529,Math.sin(a)*r,Math.cos(a)*r,.029,.013,.012,.009);}}else if(f.id===1){const m=new T.Mesh(new T.TorusGeometry(.095,.043,10,18),mat(f.color));g.add(m);for(let i=0;i<12;i++){const a=i*.52;box(g,i%2?0xffe6ae:0xeee8dd,Math.cos(a)*.095,Math.sin(a)*.095,.037,.018,.007,.01);}}else if([3,4,6,7].includes(f.id)){const m=new T.Mesh(new T.CylinderGeometry(.10,.075,.25,14),mat(f.color));g.add(m);const lid=new T.Mesh(new T.CylinderGeometry(.105,.105,.025,14),mat(0xf4e4c8));lid.position.y=.135;g.add(lid);if(f.id===6)rod(g,0x764d39,[.03,.15,0],[.03,.33,0],.012);}else{box(g,f.color,0,0,0,.20,.29,.07);box(g,0xffecd1,0,.02,.038,.15,.10,.006);if(f.id===2)for(let i=0;i<3;i++)sphere(g,[0xf5a4a7,0xedcc74,0x7acfb2][i],(i-1)*.05,0,.05,.034,.045,.014);}return g;}
 for(const f of foodDefs){const x=-.51+(f.id%3)*.34,y=1.98-Math.floor(f.id/3)*.49;const s=snack(vending,f,.75);s.position.set(x,y,.51);box(vending,metal,-.18,y-.19,.46,1.03,.025,.12);}
 // Seat centres come from the same spacing as the molded bench shells.
@@ -4723,7 +4732,20 @@ bag.visible=false;
 const hand=group(camera,.22,-.28,-.48);sphere(hand,0x208ad7,.0,-.07,.04,.064,.085,.06);rod(hand,0x208ad7,[.01,-.12,.05],[.13,-.33,.18],.054);hand.visible=false;let heldModel=null;
 // Shared wallet with the classroom. Unknown fields are preserved.
 const DB='classroom-snack-game-v3';let wallet={version:2,coins:0,unlocked:[0,1,2]},storageOK=true;
-function readWallet(){try{const raw=JSON.parse(localStorage.getItem(DB)||'null');if(raw&&typeof raw==='object'&&!Array.isArray(raw)){const zero=raw.version===2||raw.unlocked?.includes(0);wallet={...raw,version:2,coins:Number.isSafeInteger(raw.coins)&&raw.coins>=0?raw.coins:0,unlocked:[...new Set([0,1,2,...(Array.isArray(raw.unlocked)?raw.unlocked:[]).filter(Number.isInteger).map(v=>zero?v:v-1).filter(v=>v>=3&&v<=8)])]};}}catch{storageOK=false;}$('coins').textContent=wallet.coins;}
+function readWallet(){
+ if(storageOK){
+  try {
+   const saved=localStorage.getItem(DB);
+   let raw;
+   try { raw=saved?JSON.parse(saved):null; } catch {}
+   const ids=Array.isArray(raw?.unlocked)?raw.unlocked.filter(Number.isInteger):[];
+   const zero=raw?.version===2||ids.includes(0);
+   wallet={...raw,version:2,coins:Number.isSafeInteger(raw?.coins)&&raw.coins>=0?raw.coins:0,
+    unlocked:[...new Set([0,1,2,...ids.map(id=>zero?id:id-1).filter(id=>id>=3&&id<prices.length)])]};
+  } catch { storageOK=false; }
+ }
+ $('coins').textContent=wallet.coins;
+}
 function saveWallet(){try{localStorage.setItem(DB,JSON.stringify(wallet));}catch{storageOK=false;}$('coins').textContent=wallet.coins;}readWallet();addEventListener('storage',e=>{if(e.key===DB||!e.key){readWallet();if(state==='shop')renderShop();}});
 let state='menu',paused=false,selected=[],portions=[],seat=null,active=0,elapsed=0,score=0,lives=3,bagOpen=false,extract=0,doorOpen=1,doorGoal=1,settled=false,travel=null,toastLife=0,flash=0,chew=0;
 const staffPatrol={direction:1,speed:.82,bodyYaw:0,headYaw:0,distanceToCheck:0,glance:0,stride:0,mode:'walk'};
@@ -5073,6 +5095,8 @@ function resetRound(keepQueue){
  doorGoal=doorOpen=1;
  if(!keepQueue)resetCrowd();
  nextSnackWarningAt=warningsReceived=0;
+ $('roundResult').hidden=true;
+ delete $('menu').dataset.result;
  lives=3;
  hand.visible=bag.visible=false;
  staff.g.position.set(-.28,0,STAFF_START_Z);
@@ -5310,7 +5334,38 @@ function safety(){
  const dot=(Math.sin(heading)*dx+Math.cos(heading)*dz)/Math.max(distance,.001);
  return {safe:dot<.30,distance,dot};
 }
-function settle(reason){if(settled)return;settled=true;state='result';clearInput();bagOpen=false;hand.visible=bag.visible=false;$('hud').hidden=true;$('watch').hidden=true;$('slots').hidden=true;$('bagButton').hidden=true;$('touch').hidden=true;$('hint').hidden=true;$('pauseButton').hidden=true;$('stage').hidden=true;const perfect=reason==='perfect',finished=portions.filter(p=>p.eaten>=p.food.duration).length,bonus=lives===3&&reason!=='ejected'?50:0,timeBonus=perfect?Math.floor(Math.max(0,60-elapsed))*2:0,earned=Math.floor(score/10)+bonus+timeBonus;readWallet();wallet.coins+=earned;saveWallet();$('title').innerHTML=perfect?'完美光盘<br>顺利到站':reason==='caught'?'零食没收<br>下站再来':reason==='ejected'?'已被请下车<br>下站再来':'列车到站<br>吃得不错';$('summary').textContent=`${reason==='caught'?'三次被发现，本次行动结束。':perfect?'趁工作人员转身，吃光了全部零食！':reason==='ejected'?'收到两次警告，本次行动结束。':'列车抵达终点。'}吃完 ${finished} / ${portions.length} 份，获得 ${Math.floor(score)} 分。本局座位：${seat.name}。`;$('reward').textContent=`本局金币 +${earned}${bonus?' · 满血 +50':''}${timeBonus?' · 提前吃完 +'+timeBonus:''} · 总金币 ${wallet.coins}${storageOK?'':'（本次进度仅在当前页面保留）'}`;$('reward').hidden=false;$('tags').hidden=true;$('start').textContent='再坐一程';tone(perfect?880:380,.3);if(reason==='caught'||reason==='ejected')$('menu').hidden=false;else beginExit(()=>{state='result';$('menu').hidden=false;});}
+function settle(reason){
+ if(settled)return;
+ settled=true;
+ state='result';
+ clearInput();
+ bagOpen=false;
+ hand.visible=bag.visible=false;
+ for(const id of ['hud','watch','slots','bagButton','touch','hint','pauseButton','stage'])$(id).hidden=true;
+ const perfect=reason==='perfect';
+ const failed=reason==='caught'||reason==='ejected';
+ const result=evaluateRound({
+  carried:portions.length,
+  finished:portions.filter(portion=>portion.eaten>=portion.food.duration).length,
+  ateAny:portions.some(portion=>portion.eaten>0),
+  tookBite:portions.some(portion=>portion.eaten>=.5),
+  detected:3-lives+warningsReceived,
+  failed
+ });
+ readWallet();
+ wallet.coins+=result.earned;
+ saveWallet();
+ showRound($('roundResult'),result,{score:Math.floor(score),balance:wallet.coins,storageReady:storageOK});
+ $('menu').dataset.result=failed?'failure':'complete';
+ $('title').textContent=result.stars===3?'到站前光盘':reason==='caught'?'零食没收':reason==='ejected'?'已被请下车':'这一程结束';
+ $('summary').textContent=reason==='caught'?'三次偷吃被发现，本次行动结束。'
+  :reason==='ejected'?'收到两次警告，本次行动结束。':perfect?'到站前吃完了带来的零食。':'列车抵达终点。';
+ $('tags').hidden=true;
+ $('start').textContent='再坐一程';
+ tone(perfect?880:380,.3);
+ if(failed)$('menu').hidden=false;
+ else beginExit(()=>{state='result';$('menu').hidden=false;});
+}
 function caught(){
  lives--;
  bagOpen=false;
@@ -5687,7 +5742,7 @@ function updatePlay(dt){
  if(elapsed>=60)settle('time');
 }
 function menu(){if(transitionFade)return;fadeTo(resetMenu);}
-function resetMenu(){state='menu';travel=null;clearInput();$('shop').hidden=$('seatPicker').hidden=$('hud').hidden=$('watch').hidden=$('slots').hidden=$('bagButton').hidden=$('hint').hidden=$('touch').hidden=$('stage').hidden=$('pauseButton').hidden=true;seatMarkers.forEach(g=>g.visible=false);bag.visible=hand.visible=false;$('title').innerHTML='地铁<br>偷吃行动';$('summary').innerHTML='下一站，开饭。<br>带上零食，找个座位。等工作人员背过身，再悄悄吃一口。';$('reward').hidden=true;$('tags').hidden=false;$('start').textContent='进入站台';$('menu').hidden=false;pose(...titleView());doorGoal=doorOpen=1;resetCrowd();}
+function resetMenu(){state='menu';travel=null;clearInput();$('shop').hidden=$('seatPicker').hidden=$('hud').hidden=$('watch').hidden=$('slots').hidden=$('bagButton').hidden=$('hint').hidden=$('touch').hidden=$('stage').hidden=$('pauseButton').hidden=true;seatMarkers.forEach(g=>g.visible=false);bag.visible=hand.visible=false;$('title').innerHTML='地铁<br>偷吃行动';$('summary').innerHTML='下一站，开饭。<br>带上零食，找个座位。等工作人员背过身，再悄悄吃一口。';$('roundResult').hidden=true;delete $('menu').dataset.result;$('tags').hidden=false;$('start').textContent='进入站台';$('menu').hidden=false;pose(...titleView());doorGoal=doorOpen=1;resetCrowd();}
 function pause(){if(state==='menu'||state==='result')return;clearInput();paused=true;if(warningVoice)audio.suspend().catch(()=>{});if(!$('pauseMenu').open)$('pauseMenu').showModal();}
 function resume(){paused=false;clearInput();if(warningVoice)soundContext();$('pauseMenu').close();}
 $('start').onclick=start;$('board').onclick=board;$('bagButton').onclick=toggleBag;$('standButton').onclick=standUp;$('pauseButton').onclick=pause;$('resume').onclick=resume;$('restart').onclick=()=>{resume();start();};$('quit').onclick=()=>{resume();menu();};$('pauseMenu').addEventListener('cancel',e=>{e.preventDefault();resume();});

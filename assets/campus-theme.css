@@ -131,7 +131,7 @@ body[data-page=classroom] :is(#wallet,#teacherWarning,.controlsHint,#carryBar,.f
 body[data-page=classroom] #wallet{font:400 18px/1.4 var(--font-body);padding:9px 14px;color:var(--yellow);border-radius:12px}
 body[data-page=classroom] :is(#coinCount,#score,#time,#lives,.foodSlot progress,#roundCoins){font-family:var(--font-number);font-variant-numeric:tabular-nums}
 body[data-page=classroom] .value{font:700 clamp(32px,4vw,40px)/1.25 var(--font-number);font-variant-numeric:tabular-nums;text-shadow:0 2px 4px var(--surface)}
-body[data-page=classroom] #lives{color:var(--danger)}body[data-page=classroom] :is(#score,#menu #roundCoins,#teacherWarning strong){color:var(--yellow)}
+body[data-page=classroom] #lives{color:var(--danger)}body[data-page=classroom] :is(#score,#teacherWarning strong){color:var(--yellow)}
 body[data-page=classroom] :is(.label,#runChoice){font:400 16px/1.4 var(--font-body);color:var(--text)}
 body[data-page=classroom] #pauseButton{min-height:46px;padding:10px 16px;background:var(--panel);color:var(--text);border-color:var(--border);border-radius:12px;font-size:18px;box-shadow:none}
 body[data-page=classroom] #stageTitle{font:400 clamp(25px,3vw,36px)/1.35 var(--font-title);color:var(--text);text-shadow:0 2px 4px var(--surface),0 1px 2px var(--surface)}
@@ -501,3 +501,72 @@ html.scene-entry::after {
   transition:opacity .28s ease-out;
 }
 html.scene-entry.scene-arriving::after {opacity:1;pointer-events:auto}
+
+body[data-page] #menu[data-result] {
+  align-items:safe center;
+  overflow:auto;
+}
+body[data-page] #menu[data-result] #title {
+  font-size:clamp(30px,5.5cqh,56px);
+  margin:4px 0;
+}
+body[data-page] #menu[data-result] #summary {
+  color:var(--subtext);
+  font-size:clamp(15px,2.9cqh,19px);
+  line-height:1.4;
+  margin-block:6px 10px;
+}
+body[data-page] #menu .round-result {
+  width:min(100%,440px);
+  margin-left:auto;
+  padding:12px 16px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--panel);
+  text-align:left;
+}
+body[data-page] #menu .round-result p {
+  margin:4px 0 0;
+  color:var(--text);
+  font:400 clamp(14px,3.1cqh,18px)/1.35 var(--font-body);
+  overflow-wrap:anywhere;
+}
+body[data-page] #menu .round-result p:empty {display:none}
+body[data-page] #menu .round-result :is([data-round=earned],.round-stars span:first-child) {color:var(--yellow)}
+body[data-page] #menu .round-result :is([data-round=tip],[data-round=balance],.round-stars span:last-child) {color:var(--subtext)}
+.round-stars {
+  font:700 clamp(24px,6cqh,40px)/1.1 var(--font-number);
+  letter-spacing:.1em;
+}
+@container (max-height:540px) {
+  body[data-page] #menu[data-result] {
+    padding-block:calc(53px + var(--safe-top,0px)) max(8px,var(--safe-bottom,0px));
+  }
+  body[data-page] #menu[data-result] > section {width:min(100%,440px)}
+  body[data-page] #menu[data-result] .round-result {padding:8px 12px}
+  body[data-page] #menu[data-result] :is(.school-subtitle,.eyebrow) {
+    font-size:clamp(14px,4cqh,20px);
+    margin:0;
+  }
+  html body[data-page] #menu[data-result] .menu-links {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:0 4px;
+    width:auto;
+    margin-top:4px;
+  }
+  html body[data-page] #menu[data-result] .menu-links :is(.menu-option,#start) {
+    width:auto;
+    max-width:none;
+    margin:0;
+    white-space:nowrap;
+    min-height:44px;
+    padding:2px 4px;
+    font-size:clamp(14px,4cqh,18px);
+  }
+}
+html:not([data-touch]) body[data-page=subway] #subwayGame {
+  width:100vw;
+  height:100vh;
+  container-type:size;
+}

@@ -38,7 +38,6 @@
   #teacherWarning strong { display: block; margin-bottom: 4px;  font-size: 14px; }
   #warningCaption { display: block; font-size: clamp(14px, 2.6vw, 20px); }
   #wallet {  padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px;  font-weight: 700; pointer-events: none; }
-  #menu #roundCoins {  font-weight: 650; }
   #score {  }
   .controlsHint { position: fixed; bottom: 18px; left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); padding: 9px 14px; text-align: center;  border: 1px solid var(--border); border-radius: 8px; font-size: clamp(10px, 2.3vw, 13px); }
   #carryBar, #foodSlots { position: fixed; bottom: 58px; left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); }
@@ -75,7 +74,8 @@
   button:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
 </style>
 <link rel="stylesheet" href="./assets/campus-fonts.css">
-<link rel="stylesheet" href="./assets/campus-theme.css">
+<link rel="stylesheet" href="./assets/campus-theme.css?v=results-3">
+<script src="./assets/snack-results.js"></script>
 <script>
 if(new URLSearchParams(location.search).get('sceneEntry')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const root=document.documentElement;
@@ -385,8 +385,15 @@ const classroomLayout = (() => {
   <section>
     <p class="school-subtitle">学校 · 教室偷吃</p><h1 id="title">本来没想吃的</h1>
     <p id="summary">趁老师背对教室时偷吃。粉笔声一停，就该收手了。</p>
-    <p id="roundCoins" hidden></p>
-    <button id="start" class="menu-option" type="button">走进教室</button><div class="menu-links"><a class="menu-option" href="./map.html">返回地图</a><a class="menu-option" href="./start.html">返回标题页</a></div>
+    <div class="round-result" role="region" id="roundResult" aria-label="本局结算" hidden>
+      <div class="round-stars" data-round="stars" role="img"><span aria-hidden="true"></span><span aria-hidden="true"></span></div>
+      <p data-round="stats"></p>
+      <p data-round="earned"></p>
+      <p data-round="breakdown"></p>
+      <p data-round="tip"></p>
+      <p data-round="balance"></p>
+    </div>
+    <div class="menu-links"><button id="start" class="menu-option" type="button">走进教室</button><a class="menu-option" href="./map.html">返回地图</a><a class="menu-option" href="./start.html">返回标题页</a></div>
   </section>
 </main>
 <button id="skipIntro" type="button" hidden>跳过开场</button>
@@ -952,7 +959,7 @@ Z2xURgIAAACUXz4AwHEBAEpTT057ImFzc2V0Ijp7ImdlbmVyYXRvciI6Iktocm9ub3MgZ2xURiBCbGVu
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const canvasState = { target: null, travel: null };
   const coinCount = byId('coinCount');
-  const roundCoins = byId('roundCoins');
+  const roundResult = byId('roundResult');
   const STATE_SELECT_FOOD = 'STATE_SELECT_FOOD';
   const STATE_INTRO = 'STATE_INTRO';
   const STATE_SELECT_SEAT = 'STATE_SELECT_SEAT';
@@ -2283,6 +2290,7 @@ if (classroomLayout.preview) {
   const spot = new T.SpotLight(0xff3045, 0, 20, .34, .47, 1);
   scene.add(spot, spot.target);
 
+  const { prices, evaluate: evaluateRound, show: showRound } = window.SnackResults;
   const DB_KEY = 'classroom-snack-game-v3';
   let coins = 0;
   const freeSlots = [0, 1, 2];
@@ -2325,15 +2333,15 @@ if (classroomLayout.preview) {
   });
 
   const foods = [
-    { id: 0, name: '巧克力曲奇', finishPoints: 100, eatTime: 3, baseRate: 4, cost: 0, color: 0xf16ca3, radius: 1.4, growth: 1.45, speed: 4, biteTime: .50, scale: 1, rotationY: 0 },
-    { id: 1, name: '草莓甜甜圈', finishPoints: 150, eatTime: 3.5, baseRate: 5, cost: 0, color: 0xf8e8c8, radius: 1.7, growth: 1.55, speed: 4.6, biteTime: .53, scale: 1, rotationY: 0 },
-    { id: 2, name: '软糖', finishPoints: 200, eatTime: 4, baseRate: 6, cost: 0, color: 0x62bafa, radius: 2.2, growth: 2, speed: 5, biteTime: .56, scale: 1, rotationY: 0 },
-    { id: 3, name: '泡面', finishPoints: 350, eatTime: 6, baseRate: 7, cost: 40, color: 0xffcf42, radius: 6.1, growth: 4.8, speed: 7, biteTime: .62, scale: 1, rotationY: 0 },
-    { id: 4, name: '蓝色果冻', finishPoints: 450, eatTime: 6.5, baseRate: 8, cost: 60, color: 0xc08151, radius: 6.8, growth: 4.95, speed: 7.5, biteTime: .67, scale: 1, rotationY: 0 },
-    { id: 5, name: '袋装薯片', finishPoints: 550, eatTime: 7, baseRate: 9, cost: 80, color: 0xef7933, radius: 7.5, growth: 5.5, speed: 8, biteTime: .71, scale: 1, rotationY: 0 },
-    { id: 6, name: '珍珠奶茶', finishPoints: 850, eatTime: 10, baseRate: 10, cost: 100, color: 0xf1594d, radius: 10.5, growth: 6.8, speed: 9, biteTime: .95, scale: 1, rotationY: 0 },
-    { id: 7, name: '易拉罐汽水', finishPoints: 1100, eatTime: 11, baseRate: 12, cost: 130, color: 0x65bd73, radius: 11.7, growth: 6.15, speed: 9.6, biteTime: 1.04, scale: 1, rotationY: 0 },
-    { id: 8, name: '辣条', finishPoints: 1500, eatTime: 12, baseRate: 15, cost: 160, color: 0xffb93f, radius: 13.1, growth: 6.4, speed: 10.2, biteTime: 1.14, scale: 1, rotationY: 0 }
+    { id: 0, name: '巧克力曲奇', finishPoints: 100, eatTime: 3, baseRate: 4, cost: prices[0], color: 0xf16ca3, radius: 1.4, growth: 1.45, speed: 4, biteTime: .50, scale: 1, rotationY: 0 },
+    { id: 1, name: '草莓甜甜圈', finishPoints: 150, eatTime: 3.5, baseRate: 5, cost: prices[1], color: 0xf8e8c8, radius: 1.7, growth: 1.55, speed: 4.6, biteTime: .53, scale: 1, rotationY: 0 },
+    { id: 2, name: '软糖', finishPoints: 200, eatTime: 4, baseRate: 6, cost: prices[2], color: 0x62bafa, radius: 2.2, growth: 2, speed: 5, biteTime: .56, scale: 1, rotationY: 0 },
+    { id: 3, name: '泡面', finishPoints: 350, eatTime: 6, baseRate: 7, cost: prices[3], color: 0xffcf42, radius: 6.1, growth: 4.8, speed: 7, biteTime: .62, scale: 1, rotationY: 0 },
+    { id: 4, name: '蓝色果冻', finishPoints: 450, eatTime: 6.5, baseRate: 8, cost: prices[4], color: 0xc08151, radius: 6.8, growth: 4.95, speed: 7.5, biteTime: .67, scale: 1, rotationY: 0 },
+    { id: 5, name: '袋装薯片', finishPoints: 550, eatTime: 7, baseRate: 9, cost: prices[5], color: 0xef7933, radius: 7.5, growth: 5.5, speed: 8, biteTime: .71, scale: 1, rotationY: 0 },
+    { id: 6, name: '珍珠奶茶', finishPoints: 850, eatTime: 10, baseRate: 10, cost: prices[6], color: 0xf1594d, radius: 10.5, growth: 6.8, speed: 9, biteTime: .95, scale: 1, rotationY: 0 },
+    { id: 7, name: '易拉罐汽水', finishPoints: 1100, eatTime: 11, baseRate: 12, cost: prices[7], color: 0x65bd73, radius: 11.7, growth: 6.15, speed: 9.6, biteTime: 1.04, scale: 1, rotationY: 0 },
+    { id: 8, name: '辣条', finishPoints: 1500, eatTime: 12, baseRate: 15, cost: prices[8], color: 0xffb93f, radius: 13.1, growth: 6.4, speed: 10.2, biteTime: 1.14, scale: 1, rotationY: 0 }
   ];
   const crisp = new T.CylinderGeometry(1, 1, .24, 7);
   const sausage = new T.CylinderGeometry(.6, .69, 1.9, 9);
@@ -3003,7 +3011,7 @@ if (classroomLayout.preview) {
   const aim = new T.Vector3();
   const range = (min, max) => min + Math.random() * (max - min);
   const maxChances = 2;
-  let elapsed = 0, lives = maxChances, score = 0, finishedCount = 0;
+  let elapsed = 0, lives = maxChances, score = 0, finishedCount = 0, tookBite = false;
   let phase = 'write', phaseAge = 0, phaseLength = 6, nextCue = 0;
   let feint = false, scanFollowedFeint = false, sweepSide = 1;
   let biteCharge = 0, streak = 0, reaction = 0, cooldown = 0, flash = 0;
@@ -3479,6 +3487,7 @@ if (classroomLayout.preview) {
     clearWaves();
     elapsed = score = finishedCount = biteCharge = streak = reaction = cooldown = flash = lean = cover = 0;
     lives = maxChances;
+    tookBite = false;
     feint = scanFollowedFeint = false;
     selectedSeat = null;
     activeIndex = -1;
@@ -3506,7 +3515,8 @@ if (classroomLayout.preview) {
     camera.position.copy(spawn);
     camera.rotation.set(pitch, yaw, 0);
     viewFov = 70;
-    hud.hidden = roundCoins.hidden = true;
+    hud.hidden = roundResult.hidden = true;
+    delete menu.dataset.result;
   }
 
   function closePauseMenu() {
@@ -3555,7 +3565,6 @@ if (classroomLayout.preview) {
     resetRound();
     setStage(null);
     setFov();
-    delete menu.dataset.result;
     title.textContent = '本来没想吃的';
     summary.textContent = '趁老师背对教室时偷吃。粉笔声一停，就该收手了。';
     start.textContent = '走进教室';
@@ -3566,7 +3575,7 @@ if (classroomLayout.preview) {
   start.addEventListener('click', () => {
     if (menu.hidden || state !== null || intro) return;
     void requestLandscape();
-    if (menu.dataset.result) startRound();
+    if (!roundResult.hidden) startRound();
     else beginIntro();
   });
   pauseButton.addEventListener('click', togglePause);
@@ -3812,22 +3821,17 @@ if (classroomLayout.preview) {
     setStage(null);
     clearInput();
     clearWaves();
-    const bonus = lives === maxChances && (perfect || elapsed >= 60) ? 50 : 0;
-    const timeBonus = perfect ? Math.floor(Math.max(0, 60 - elapsed) + 1e-8) * 2 : 0;
-    const earned = Math.floor(score / 10) + bonus + timeBonus;
+    const result = evaluateRound({
+      carried: portions.length, finished: finishedCount, ateAny: portions.some(portion => portion.eaten > 0),
+      tookBite, detected: maxChances - lives, failed: lives === 0
+    });
     syncWallet();
-    coins += earned;
+    coins += result.earned;
     saveWallet();
-    roundCoins.textContent = '本局获得金币 +' + earned + (bonus ? ' · 满血 +50' : '') +
-      (perfect ? ' · 剩余时间奖励 +' + timeBonus : '') + ' · 当前总金币 ' + coins +
-      (storageReady ? '' : ' · 进度仅在当前页面保留');
-    roundCoins.hidden = false;
+    showRound(roundResult, result, { score, balance: coins, storageReady });
     menu.dataset.result = lives ? 'complete' : 'failure';
-    title.textContent = perfect ? '完美光盘' : score >= 440 ? '神级干饭王' : score >= 280 ? '无声大胃王' :
-      score >= 120 ? '课桌老手' : '潜行新人';
-    summary.textContent = (perfect ? '提前吃光全部食物！' : lives ? '下课了！' : '第二次被发现，被请出教室罚站。') +
-      ' 吃完 ' + finishedCount + ' / ' + portions.length + ' 份，获得 ' + score + ' 分。' +
-      ' 本局选择：' + portions.map(portion => portion.food.name).join('、') + ' · ' + selectedSeat.name + '。';
+    title.textContent = result.stars === 3 ? '下课前光盘' : !lives ? '教室外罚站' : '下课了';
+    summary.textContent = !lives ? '第二次被发现，被请出教室罚站。' : perfect ? '提前吃完了带来的零食。' : '下课铃响了。';
     selectedSeat.deskBook.visible = true;
     leftHand.visible = rightHand.visible = false;
     start.textContent = '下一局';
@@ -4506,6 +4510,7 @@ if (classroomLayout.preview) {
     streak = Math.min(1, streak + dt * .52);
     biteCharge += dt * (hiding ? .72 : 1) * (1 + streak * .65);
     if (biteCharge >= food.biteTime || portion.eaten === food.eatTime) {
+      tookBite = true;
       biteCharge = Math.max(0, biteCharge - food.biteTime);
       if (!playAudioSample('bites')) sound('crunch');
       makeWave(portion, streak, hiding);
@@ -4623,7 +4628,10 @@ if (classroomLayout.preview) {
       camera.clearViewOffset();
       return;
     }
-    const reserve = lockerFooter.offsetHeight;
+    // Keep touch aiming stable when the hit hint or action button reflows the footer.
+    const reserve = classroomLayout.touch
+      ? T.MathUtils.clamp(classroomLayout.height * .32, 100, 150)
+      : lockerFooter.offsetHeight;
     const header = stageHeader.offsetTop + stageTitle.offsetHeight + 6;
     const available = Math.max(1, classroomLayout.height - reserve - header);
     // Use a small depth margin for the frame and the cabinet's feet.
@@ -4654,7 +4662,7 @@ if (classroomLayout.preview) {
   screen.orientation?.addEventListener?.('change', resize);
   document.addEventListener('fullscreenchange', resize);
   new ResizeObserver(() => {
-    if (lockerFraming && !canvasState.travel) setFov();
+    if (!classroomLayout.touch && lockerFraming && !canvasState.travel) setFov();
   }).observe(lockerFooter);
   const playControlsHint = hud.querySelector('.controlsHint');
   const measureDesktopHud = () => {
