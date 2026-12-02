@@ -1,13 +1,153 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>
+<html lang="zh-CN" data-loading-page="开始页"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+.game-load-panel {
+  position:fixed; inset:0; z-index:2147483647; display:grid; place-items:center;
+  padding:16px; box-sizing:border-box; background:#2d5273; color:#fff;
+  font:16px/1.5 system-ui,sans-serif; text-align:center; overflow:auto;
+}
+.game-load-panel[hidden], .game-load-actions[hidden] {display:none!important}
+.game-load-panel section {width:min(100%,360px); margin:auto}
+.game-load-panel h2 {font:700 21px/1.35 system-ui,sans-serif; margin:0 0 8px}
+.game-load-panel p {margin:0 0 14px}
+.game-load-actions {display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
+.game-load-actions :is(button,a) {
+  box-sizing:border-box; display:inline-grid; place-items:center; min-height:44px;
+  padding:6px 13px; border:1px solid #ffffff99; border-radius:9px; background:#233d56;
+  color:#fff; font:inherit; text-decoration:none; cursor:pointer;
+}
+.game-load-actions :is(button,a):focus-visible {outline:2px solid #fff; outline-offset:3px}
+.game-load-panel.is-ready {opacity:0; pointer-events:none; transition:opacity .24s ease-out}
+@media(prefers-reduced-motion:reduce){.game-load-panel.is-ready{transition:none}}
+</style>
+<script>
+(() => {
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const page = root.dataset.loadingPage;
+  const preview = page === '场景地图' && params.get('preview') === '1';
+  const wrapped = parent !== window && page !== '手机适配界面' && params.get('layout') === 'wide';
+  const home = './start.html' + (params.get('devicePreview') === '1' ? '?devicePreview=1' : '');
+  let phase = 'download', detail = '', panel, heading, message, actions, timer, removal;
+
+  function update() {
+    if (!panel || phase === 'ready') return;
+    const timedOut = phase === 'slow';
+    const failed = phase === 'resourceError' || phase === 'initError';
+    panel.dataset.loadState = phase;
+    panel.classList.remove('is-ready');
+    panel.hidden = false;
+    heading.textContent = {
+      download:'正在加载' + page + '资源',
+      initialize:'正在初始化' + page,
+      slow:'加载时间较长',
+      resourceError:'资源加载失败',
+      initError:'游戏初始化失败'
+    }[phase];
+    message.textContent = detail || (timedOut ? '可以继续等待，也可以重试或返回开始页。'
+      : phase === 'initialize' ? '正在准备画面。' : '正在读取或下载游戏文件。');
+    actions.hidden = !(timedOut || failed);
+  }
+
+  function mount() {
+    if (panel || !document.body || preview || wrapped || phase === 'ready') return;
+    panel = document.createElement('div');
+    panel.className = 'game-load-panel';
+    panel.innerHTML = '<section aria-label="游戏加载"><div role="status" aria-live="polite"><h2></h2><p></p></div><div class="game-load-actions" hidden><button type="button">重试</button><a>返回开始页</a></div></section>';
+    heading = panel.querySelector('h2');
+    message = panel.querySelector('p');
+    actions = panel.querySelector('.game-load-actions');
+    actions.querySelector('a').href = home;
+    actions.querySelector('button').addEventListener('click', event => {
+      event.currentTarget.disabled = true;
+      location.reload();
+    });
+    document.body.prepend(panel);
+    update();
+  }
+  const observer = new MutationObserver(() => {
+    if (!document.body) return;
+    observer.disconnect();
+    mount();
+  });
+  if (document.body) mount();
+  else observer.observe(root, {childList:true});
+
+  function change(next, text = '') {
+    const failed = next === 'resourceError' || next === 'initError';
+    if (phase.endsWith('Error') || (phase === 'ready' && !failed)) return;
+    if (phase === 'slow' && next === 'initialize') return;
+    phase = next;
+    detail = text;
+    if (failed) {
+      clearTimeout(timer);
+      clearTimeout(removal);
+      mount();
+    }
+    update();
+    if (wrapped) parent.postMessage({type:'eating-load',phase,detail}, '*');
+  }
+  timer = setTimeout(() => change('slow'), 9000);
+  window.GameLoad = {
+    get failed() {return phase.endsWith('Error');},
+    afterPaint(callback) {requestAnimationFrame(() => requestAnimationFrame(callback));},
+    frame(callback) {
+      return now => {
+        if (GameLoad.failed) return;
+        try {callback(now);} catch (error) {
+          console.error(error);
+          GameLoad.initError('游戏画面未能继续渲染，请重试。');
+        }
+      };
+    },
+    watchCanvas(canvas) {
+      canvas.addEventListener('webglcontextlost', () => GameLoad.initError('浏览器中断了 3D 画面，请重试。'), {once:true});
+    },
+    initializing(text) {change('initialize', text);},
+    resourceError(text) {change('resourceError', text);},
+    initError(text = '无法准备游戏画面，请重试。') {change('initError', text);},
+    ready() {
+      if (phase.endsWith('Error') || phase === 'ready') return;
+      clearTimeout(timer);
+      observer.disconnect();
+      phase = 'ready';
+      if (panel) {
+        panel.dataset.loadState = phase;
+        panel.classList.add('is-ready');
+        removal = setTimeout(() => {if (phase === 'ready') panel.remove(); panel = null;}, 250);
+      }
+      if (wrapped) parent.postMessage({type:'eating-load',phase}, '*');
+    }
+  };
+  addEventListener('error', event => {
+    const resource = event.target?.dataset?.gameResource;
+    if (resource) GameLoad.resourceError('未能加载' + resource + '。请检查游戏文件是否完整，或重新加载。');
+    else if (event instanceof ErrorEvent && phase !== 'ready' && !preview) GameLoad.initError();
+  }, true);
+  addEventListener('unhandledrejection', () => {
+    if (phase !== 'ready' && !preview) GameLoad.initError();
+  });
+})();
+</script>
+<script>
 (() => {
  const params=new URLSearchParams(location.search);
  if (params.has('preview') || params.get('layout')==='wide') return;
  const phone=Math.min(innerWidth,innerHeight)<=600;
  const simulated=params.get('devicePreview')==='1';
  if(phone&&(simulated||navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches)){
-  document.documentElement.style.visibility='hidden';
-  location.replace('./phone-fit.html?page=start'+(simulated?'&devicePreview=1':''));
+  const adapter='./phone-fit.html?page=start'+(simulated?'&devicePreview=1':'');
+  addEventListener('DOMContentLoaded',()=>{
+   if(location.protocol==='file:'){location.replace(adapter);return;}
+   const request=new AbortController();
+   const timer=setTimeout(()=>request.abort(),8000);
+   fetch(adapter,{signal:request.signal}).then(response=>{
+    if(!response.ok)throw new Error('手机适配文件无法打开');
+    return response.text();
+   }).then(markup=>{
+    if(markup.includes('data-loading-page="手机适配界面"'))location.replace(adapter);
+   }).catch(()=>{/* The responsive page remains usable. */}).finally(()=>clearTimeout(timer));
+  },{once:true});
  }
 })();
 </script><title>本来没想吃的 · DIDN’T MEAN TO EAT</title><style>
@@ -83,8 +223,8 @@ h1.doodle-title{font-size:clamp(48px,6.1vw,96px);padding:0 0 10px;letter-spacing
 /* English name uses the supplied KaiTi; the tagline shares the Chinese title face in a light treatment. */
 .menu>.overline{font-family:"CampusBody",serif;font-weight:400;font-style:normal;font-synthesis:none}
 .menu .tagline{font-family:"CampusTitle",sans-serif;font-weight:400;font-synthesis:none;-webkit-text-stroke:0;filter:none}
-</style><link rel="stylesheet" href="./assets/campus-fonts.css">
-<link rel="stylesheet" href="./assets/campus-theme.css">
+</style><link rel="stylesheet" href="./assets/campus-fonts.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./assets/campus-theme.css?v=loading-1" data-game-resource="游戏样式">
 <script>
 if (new URLSearchParams(location.search).get('layout') !== 'wide' &&
     (navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches ||
@@ -221,8 +361,8 @@ addEventListener('message',event=>{
 addEventListener('popstate',event=>{if(event.state?.mapScene)enterMap(false);else restoreStart()});
 mapPreview.addEventListener('load',()=>{if(location.hash==='#map'&&!mapSceneActive)enterMap(false)});
 addEventListener('pageshow',()=>{if(!mapSceneActive)syncPreviewMotion()});
-// Paint the menu before starting the heavier 3D map preview.
-requestAnimationFrame(()=>requestAnimationFrame(()=>{
+GameLoad.afterPaint(()=>{
+ GameLoad.ready();
  mapPreview.src=mapPreview.dataset.src;
-}));
+});
 </script></body></html>
